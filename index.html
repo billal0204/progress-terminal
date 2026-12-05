@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Progress Terminal — public learning tracker for Python, Data Engineering, and AI Engineering." />
+  <meta name="color-scheme" content="light dark" />
+  <title>Progress Terminal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("progress-terminal-theme");
+        if (!t) t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand-block">
+      <p class="kicker">learning tracker</p>
+      <h1 class="brand">Progress Terminal</h1>
+      <p class="tagline" id="tagline">Python → Data Engineering → AI Engineering</p>
+    </div>
+    <nav class="top-nav">
+      <a class="nav-link" href="#today">Today</a>
+      <a class="nav-link" href="#week">This week</a>
+      <a class="nav-link" href="#roadmap">Roadmap</a>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false">Dark</button>
+      <a class="nav-link quiet" href="admin.html">Admin</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero-meta" aria-label="Learner overview">
+      <div class="meta-grid">
+        <div>
+          <span class="meta-label">Learner</span>
+          <strong id="learner-name">—</strong>
+        </div>
+        <div>
+          <span class="meta-label">Window</span>
+          <strong id="date-window">—</strong>
+        </div>
+        <div>
+          <span class="meta-label">Cadence</span>
+          <strong id="commitment">—</strong>
+        </div>
+        <div>
+          <span class="meta-label">Overall</span>
+          <strong id="overall-stat">—</strong>
+        </div>
+      </div>
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="overall-bar"></div>
+      </div>
+      <p class="live-hint" id="data-source-hint">Connecting to Firebase…</p>
+    </section>
+
+    <section id="today" class="panel">
+      <header class="panel-head">
+        <h2>Today</h2>
+        <p class="panel-sub" id="today-date">—</p>
+      </header>
+      <article class="day-feature" id="today-card">
+        <p class="muted">Loading from Firebase…</p>
+      </article>
+    </section>
+
+    <section id="week" class="panel">
+      <header class="panel-head">
+        <h2>This week</h2>
+        <p class="panel-sub" id="week-heading">—</p>
+      </header>
+      <div class="status-legend" aria-label="Status legend">
+        <span class="chip complete">Complete</span>
+        <span class="chip pending">Pending</span>
+        <span class="chip incoming">Incoming</span>
+      </div>
+      <ul class="day-list" id="week-days"></ul>
+    </section>
+
+    <section id="roadmap" class="panel">
+      <header class="panel-head">
+        <h2>12-week roadmap</h2>
+        <p class="panel-sub">Expand a week to view daily topics from Firestore</p>
+      </header>
+      <div id="weeks-list" class="weeks-list"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Public view — curriculum and status live in Firebase. No login required to browse.</p>
+    <p class="footer-meta"><a href="admin.html">Sign in</a> to update progress · Free shareable Hosting URL after deploy</p>
+  </footer>
+
+  <script src="js/firebase-config.js"></script>
+  <script type="module" src="js/theme.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

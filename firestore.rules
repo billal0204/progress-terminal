@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Public dashboard can read everything.
+    // Only signed-in users can write (create your single admin account in Authentication).
+
+    match /tracker/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    match /weeks/{weekId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    match /days/{dayId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+  }
+}

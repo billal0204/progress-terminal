@@ -1,0 +1,25 @@
+# Secrets / local env
+.env
+.env.*
+*.local
+
+# Real Firebase web config (use js/firebase-config.example.js in the repo)
+js/firebase-config.js
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Firebase
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# Dependencies (none required for vanilla site, but ignore if added later)
+node_modules/
+
+# Optional local overrides
+js/firebase-config.local.js

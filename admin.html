@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Progress Terminal admin — update learning status in Firebase." />
+  <meta name="color-scheme" content="light dark" />
+  <title>Admin · Progress Terminal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("progress-terminal-theme");
+        if (!t) t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="admin-body">
+  <header class="site-header compact">
+    <div class="brand-block">
+      <p class="kicker">owner console</p>
+      <h1 class="brand"><a href="index.html">Progress Terminal</a></h1>
+      <p class="tagline">Manage Firestore tasks — seed, CSV import, create, edit</p>
+    </div>
+    <nav class="top-nav">
+      <a class="nav-link" href="index.html">Public view</a>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false">Dark</button>
+      <button type="button" class="nav-link quiet ghost-btn" id="sign-out-btn" hidden>Sign out</button>
+    </nav>
+  </header>
+
+  <main class="admin-main">
+    <section id="auth-panel" class="panel auth-panel">
+      <header class="panel-head">
+        <h2>Sign in</h2>
+        <p class="panel-sub">Firebase Authentication (email/password). Writes require your account.</p>
+      </header>
+      <form id="login-form" class="login-form" autocomplete="on">
+        <label>
+          <span>Email</span>
+          <input type="email" id="email" name="email" required placeholder="you@example.com" />
+        </label>
+        <label>
+          <span>Password</span>
+          <input type="password" id="password" name="password" required minlength="6" placeholder="••••••••" />
+        </label>
+        <button type="submit" class="btn primary" id="login-btn">Sign in</button>
+        <p class="form-error" id="auth-error" role="alert" hidden></p>
+        <p class="muted small">Copy <code>js/firebase-config.example.js</code> → <code>js/firebase-config.js</code> with your project keys (gitignored).</p>
+      </form>
+    </section>
+
+    <section id="console-panel" class="panel" hidden>
+      <header class="panel-head">
+        <h2>Update progress</h2>
+        <p class="panel-sub" id="signed-in-as">Signed in</p>
+      </header>
+
+      <div class="admin-toolbar">
+        <button type="button" class="btn" id="seed-btn" title="Load the built-in 12-week roadmap into Firebase (all tasks Pending). Overwrites existing tasks.">Load default roadmap</button>
+        <button type="button" class="btn" id="add-day-btn" title="Create a new daily task in Firebase">Add task</button>
+        <button type="button" class="btn" id="recompute-btn" title="Refresh each week’s status from its daily tasks (Complete / Pending / Incoming)">Refresh week status</button>
+        <span class="toolbar-msg" id="toolbar-msg" aria-live="polite"></span>
+      </div>
+
+      <div class="import-box">
+        <div class="import-head">
+          <strong>CSV import</strong>
+          <span class="muted small">For custom roadmaps or sharing this project with others</span>
+        </div>
+        <div class="import-actions">
+          <a class="btn" href="templates/curriculum-template.csv" download>Download full template</a>
+          <a class="btn" href="templates/curriculum-blank-sample.csv" download>Download blank sample</a>
+          <label class="btn file-btn" title="Import your own roadmap from a CSV file into Firebase (replaces current tasks)">
+            Upload CSV
+            <input type="file" id="csv-file" accept=".csv,text/csv" hidden />
+          </label>
+        </div>
+        <p class="muted small">Upload replaces tasks in Firebase. Excel users: edit the template, then Save As → CSV UTF-8.</p>
+      </div>
+
+      <div class="admin-filters">
+        <label>
+          <span>Week</span>
+          <select id="week-filter"></select>
+        </label>
+        <label>
+          <span>Status</span>
+          <select id="status-filter">
+            <option value="all">All</option>
+            <option value="pending">Pending</option>
+            <option value="complete">Complete</option>
+            <option value="incoming">Incoming</option>
+          </select>
+        </label>
+      </div>
+
+      <ul class="admin-day-list" id="admin-day-list"></ul>
+    </section>
+  </main>
+
+  <dialog id="edit-dialog" class="edit-dialog">
+    <form method="dialog" id="edit-form" class="edit-form">
+      <h3 id="edit-title">Edit day</h3>
+      <p class="muted small" id="edit-date"></p>
+      <label id="create-date-wrap" hidden>
+        <span>Date</span>
+        <input type="date" id="edit-day-date" />
+      </label>
+      <label id="create-week-wrap" hidden>
+        <span>Week number</span>
+        <input type="number" id="edit-week-number" min="1" max="52" value="1" />
+      </label>
+      <label id="create-week-title-wrap" hidden>
+        <span>Week title</span>
+        <input type="text" id="edit-week-title" placeholder="e.g. Python Foundations I" />
+      </label>
+      <label>
+        <span>Title</span>
+        <input type="text" id="edit-day-title" required />
+      </label>
+      <label>
+        <span>Detail</span>
+        <textarea id="edit-detail" rows="4" required></textarea>
+      </label>
+      <label>
+        <span>Status</span>
+        <select id="edit-status">
+          <option value="pending">Pending</option>
+          <option value="complete">Complete</option>
+          <option value="incoming">Incoming</option>
+        </select>
+      </label>
+      <label>
+        <span>Kind</span>
+        <select id="edit-kind">
+          <option value="learn">Learn</option>
+          <option value="project">Project</option>
+          <option value="review">Review</option>
+        </select>
+      </label>
+      <label>
+        <span>Notes</span>
+        <textarea id="edit-notes" rows="3" placeholder="Optional reflection or blockers"></textarea>
+      </label>
+      <div class="dialog-actions">
+        <button type="submit" class="btn primary" value="save" id="save-edit-btn">Save to Firebase</button>
+        <button type="button" class="btn" id="cancel-edit-btn">Cancel</button>
+      </div>
+      <p class="form-error" id="edit-error" hidden></p>
+    </form>
+  </dialog>
+
+  <script src="js/seed-data.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script type="module" src="js/theme.js"></script>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>
